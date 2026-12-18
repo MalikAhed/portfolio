@@ -600,7 +600,8 @@ body.has-project-fallback-fullscreen .project-cards-layer {
   display: block;
   inline-size: 100%;
   block-size: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  background: #faf7f3;
 }
 
 .project-card__preview-image[hidden] {

@@ -1,6 +1,8 @@
 # Portfolio world architecture
 
-The site is one continuous world, not a collection of visual sections. It has
+The same HTML serves two views. The Work index uses native document flow,
+direct links to merged REA pull requests and project demos, and the static
+portrait. The optional cinematic view projects one continuous world in
 three layers:
 
 1. **Base world** — `.base-world` supplies the fixed warm background.
@@ -8,7 +10,7 @@ three layers:
    Four lightweight Three.js anchors hold wide project frames at fixed world coordinates. A
    large projected “My Work” marker separates the Hero from the project rail.
    Each projected DOM frame pairs an interactive work view with an alternating
-   explainer column. A projected “And much more” grid and GitHub action close
+   explainer column. A projected REA contribution grid and case-study link close
    the journey after the final featured project.
 3. **Interface** — semantic DOM provides the header, contact action, skip link,
    identity copy, project controls, card-transform controls, and startup
@@ -20,7 +22,7 @@ three layers:
 src/
 ├── components/
 │   ├── site-header/          # Header behavior and styles
-│   └── splash/               # Every-load introduction styles
+│   └── splash/               # Cinematic introduction styles
 ├── lib/dom.js                # Required-element helper
 ├── sections/hero/            # Hero presentation styles
 ├── styles/                   # Global tokens and stylesheet entry
@@ -50,9 +52,18 @@ src/
 
 ## Runtime
 
-- Every full load clears restored hash/scroll state and starts at the Hero.
-- The splash plays on every motion-enabled load and releases immediately for
-  reduced motion or a failed WebGL startup.
+- The entry script opts into the scene by adding `has-world` before paint.
+  Compact screens (width ≤ 840px or height ≤ 500px), Data Saver and reduced
+  motion start in the Work index. Neither the Three.js chunk nor the projected
+  cards are needed for this path. `?view=work#rea` and `?view=work#projects`
+  are shareable destinations. `?view=scene` requests the cinematic view
+  unless reduced motion is enabled.
+- The cinematic route starts at the Hero and briefly plays the splash.
+  Header links become interactive when the overlay clears. The portrait
+  can finish its entrance while visitors use the header.
+- Pointer events change the target only while the canvas is visible. A
+  scheduled animation frame applies the latest sample. Technology logos
+  start loading at the first preview request and retain a text fallback.
 - The Hero reveal gives the identity name a long ease-out arrival, then lets
   the portrait and its tied shadow continue settling more slowly into their
   final position without changing the scroll-driven world motion.
@@ -109,9 +120,8 @@ src/
   viewport-filling fallback when an embedded browser denies that API.
   Preview loaders wait briefly before appearing, so cached or immediately ready
   content never flashes a spinner. Readiness hides the loader and reveals the
-  preview in the same update with no blank frame between them. Each live iframe
-  preview then shows one brief, pointer-inert prompt inviting the visitor to
-  scroll inside it; the static StockThink image does not show that prompt.
+  preview in the same update with no blank frame between them. The live Cube
+  Burger iframe shows one brief, pointer-inert prompt to scroll inside it.
   Cross-origin previews also have a bounded reveal fallback so a slow
   third-party resource cannot leave an otherwise usable embedded document
   permanently covered.
@@ -153,22 +163,13 @@ src/
   download and no iframe, poster, or fallback frame. The separate
   projected chess-piece sprites around the card remain part of the portfolio
   world.
-- Murajaa replaces the third placeholder with its live Arabic-first Tawjihi
-  flashcard PWA. The lightweight plain-HTML preview stays mounted after its
-  first focus, with the shared loading spinner clearing when its iframe is
-  ready and preserving its local study state while avoiding reloads. Four
-  generated Murajaa screens surround the frame at distinct foreground depths.
-- Full-Stack Quest replaces the final placeholder with the deployed real
-  learning application, including its sixteen biome backgrounds, 112-lesson
-  path, navigation, league rank, streak, lesson views, XP, and challenge UI.
-  The shared loading spinner covers its first iframe download. Original project
-  artwork supplies the separate book, flame, and rank objects distributed
-  around the frame at distinct world depths. The camera rail
-  continues beyond this final frame so it can recede naturally before the
-  native scroll range ends.
-- A final projected “And much more” composition follows Full-Stack Quest. Its
-  compact grid summarizes additional work areas and links to the complete
-  public repository list without adding another featured-project frame.
+- Murajaa and Full-Stack Quest are private. Their frames use clearly
+  labeled, script-free samples in `public/previews`. A native details control
+  reveals a derivative or explains an HTML choice. Both documents use a
+  sandboxed iframe and resolve under the deployment base. Public code
+  excerpts remain available from the Code tab.
+- The REA composition after Full-Stack Quest links to the three merged
+  contributions. Its secondary action opens the Work index at the case study.
 - As Murajaa enters, a lightweight canvas layer begins revealing black radial
   light-speed streaks from the far depth layer, above only the warm base and
   behind the Three.js world, project surfaces, and final composition. The world
@@ -212,7 +213,7 @@ src/
   saturate the CPU with the ray map.
 - A fixed semantic ending composition fades in linearly as the black hole
   settles into its lower framing. Malik's compact identity statement occupies
-  the clear space above, while Gaza, age, and full-stack details sit opposite a
+  the clear space above, while location, studies, and focus sit opposite a
   single GitHub action around the black hole. The composition has no background or clipping,
   becomes interactive only when almost fully visible, reverses directly with
   native scroll, and is reset with the world lifecycle.
@@ -250,10 +251,10 @@ src/
 - During active native scrolling, the persistent WebGL portrait remains the
   visual source and follows the shared Hero depth transform, blur, and fade.
   The DOM portrait remains the fallback only for loading or missing WebGL.
-- Missing WebGL, texture failure, or blocked modules leave the static Hero
-  usable and release the splash.
-- Reduced motion skips large startup travel and disables pointer-driven scene
-  motion without removing content.
+- Missing WebGL, blocked modules and disabled JavaScript leave a static
+  portrait and the Work index. A texture failure retains the DOM portrait.
+- Enabling reduced motion during the scene disposes the renderer and reveals
+  the native Work index, so all projects remain reachable.
 
 ## Assets and dependencies
 

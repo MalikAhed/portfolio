@@ -90,11 +90,18 @@ function createTechMark(technology) {
     const logo = document.createElement("img");
     logo.className = "project-card__tech-logo";
     if (technology.invertLogo) logo.classList.add("is-inverted");
-    logo.src = technology.logo;
+    logo.dataset.src = technology.logo;
     logo.alt = "";
-    logo.loading = "lazy";
     logo.decoding = "async";
-    mark.textContent = "";
+    logo.hidden = true;
+    logo.addEventListener(
+      "load",
+      () => {
+        logo.hidden = false;
+        mark.replaceChildren(logo);
+      },
+      { once: true },
+    );
     logo.addEventListener(
       "error",
       () => {

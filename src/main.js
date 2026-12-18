@@ -34,14 +34,13 @@ function releaseIntro() {
   if (app) app.inert = false;
 }
 
-if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+if (!document.documentElement.classList.contains("has-world")) {
   releaseIntro();
 } else if (app) {
   app.inert = true;
+  forceHeroOrigin();
+  window.requestAnimationFrame(forceHeroOrigin);
 }
-
-forceHeroOrigin();
-window.requestAnimationFrame(forceHeroOrigin);
 
 function handleSkipLinkClick() {
   window.requestAnimationFrame(() => {
@@ -65,21 +64,41 @@ function initializeFeature(name, initialize) {
 
 initializeFeature("Mobile navigation", initMobileNavigation);
 
-void import("./world/world.js")
-  .then(({ initWorld }) => {
-    initializeFeature("Portfolio world", () => {
-      try {
-        return initWorld();
-      } catch (error) {
-        releaseIntro();
-        throw error;
-      }
+function showWorkIndex() {
+  document.documentElement.classList.add("world-unavailable");
+  document.documentElement.classList.remove("has-world");
+  releaseIntro();
+}
+
+if (document.documentElement.classList.contains("has-world")) {
+  void import("./world/world.js")
+    .then(({ initWorld }) => {
+      if (
+        pageDisposed ||
+        !document.documentElement.classList.contains("has-world")
+      )
+        return;
+      const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (motion.matches) return showWorkIndex();
+      const disposeWorld = initWorld();
+      if (!disposeWorld) return showWorkIndex();
+      const stop = () => {
+        motion.removeEventListener("change", stop);
+        disposeWorld();
+        if (!pageDisposed) disposers.splice(disposers.indexOf(stop), 1);
+        showWorkIndex();
+      };
+      motion.addEventListener("change", stop);
+      disposers.push(stop);
+    })
+    .catch((error) => {
+      console.warn(
+        "Using the work index because the scene could not load.",
+        error,
+      );
+      showWorkIndex();
     });
-  })
-  .catch((error) => {
-    console.error("Portfolio world could not be loaded.", error);
-    releaseIntro();
-  });
+}
 
 function handlePageHide(event) {
   if (event.persisted) return;

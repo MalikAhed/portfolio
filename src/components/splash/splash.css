@@ -1,6 +1,6 @@
 .splash {
   --splash-ink: #f5f0e8;
-  --splash-swipe-duration: 620ms;
+  --splash-swipe-duration: 400ms;
   position: fixed;
   z-index: var(--depth-system);
   inset: 0;
@@ -131,11 +131,11 @@
 }
 
 .is-splash-animating .splash__mark {
-  animation: splash-mark-wipe 1100ms cubic-bezier(0.45, 0, 0.2, 1) 50ms both;
+  animation: splash-mark-wipe 520ms cubic-bezier(0.45, 0, 0.2, 1) 50ms both;
 }
 
 .is-splash-animating .splash__name {
-  animation: splash-name-blur-reveal 820ms ease-in-out 220ms both;
+  animation: splash-name-blur-reveal 450ms ease-in-out 100ms both;
 }
 
 .is-intro-exiting .splash {
@@ -144,7 +144,7 @@
 }
 
 .is-intro-exiting .splash__center {
-  animation: splash-center-exit 480ms var(--ease-smooth) both;
+  animation: splash-center-exit 310ms var(--ease-smooth) both;
 }
 
 .is-intro-complete .splash {

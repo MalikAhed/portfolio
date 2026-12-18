@@ -9,7 +9,9 @@ export function initMobileNavigation() {
   const navigation = getRequiredElement("#primary-navigation");
   const mobileNavigation = window.matchMedia(MOBILE_NAVIGATION_QUERY);
   const backgroundTargets = Array.from(
-    document.querySelectorAll(".brand, .contact-link, .hero__identity"),
+    document.querySelectorAll(
+      ".brand, .contact-link, .hero__identity, .work-index, .project-cards-layer",
+    ),
   );
   const previousInertState = new Map();
 

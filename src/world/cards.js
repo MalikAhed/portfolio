@@ -257,17 +257,21 @@ function createProjectCard(project, index) {
 
   const actions = document.createElement("div");
   actions.className = "project-card__actions";
-  const githubLink = document.createElement("a");
-  githubLink.href = project.githubUrl;
-  githubLink.target = "_blank";
-  githubLink.rel = "noreferrer";
-  githubLink.append(createActionIcon("github"), "View on GitHub");
-  const liveLink = document.createElement("a");
-  liveLink.href = project.liveUrl;
-  liveLink.target = "_blank";
-  liveLink.rel = "noreferrer";
-  liveLink.append(createActionIcon("live"), "View live");
-  actions.append(githubLink, liveLink);
+  if (project.localPreview) {
+    actions.textContent = "Private project · Interactive sample";
+  } else {
+    const githubLink = document.createElement("a");
+    githubLink.href = project.githubUrl;
+    githubLink.target = "_blank";
+    githubLink.rel = "noreferrer";
+    githubLink.append(createActionIcon("github"), "View on GitHub");
+    const liveLink = document.createElement("a");
+    liveLink.href = project.liveUrl;
+    liveLink.target = "_blank";
+    liveLink.rel = "noreferrer";
+    liveLink.append(createActionIcon("live"), "View live");
+    actions.append(githubLink, liveLink);
+  }
   explainer.append(
     techMarquee,
     explainerTitle,
@@ -334,7 +338,7 @@ function createProjectCard(project, index) {
   }
   preview.title = `${project.title} interactive preview`;
   preview.allow = "fullscreen";
-  if (!project.previewUrl) preview.setAttribute("sandbox", "allow-scripts");
+  if (project.localPreview) preview.setAttribute("sandbox", "");
   // The application assigns src only after the project reaches focus and
   // scrolling settles. Native lazy loading can indefinitely defer a hidden
   // iframe, preventing its load event from ever revealing the preview.
@@ -672,6 +676,13 @@ function createProjectCard(project, index) {
   function startPreview() {
     if (previewLoadStarted) return;
     previewLoadStarted = true;
+    // Hidden transformed cards can still intersect the viewport, causing
+    // browser lazy-loading to fetch logos for every project at startup.
+    techMarquee.querySelectorAll("img[data-src]").forEach((logo) => {
+      logo.loading = "eager";
+      logo.fetchPriority = "low";
+      logo.src = logo.dataset.src;
+    });
     schedulePreviewLoaderReveal();
     if (previewImage) {
       previewImage.src = `${import.meta.env.BASE_URL}${project.previewImage}`;
@@ -680,8 +691,10 @@ function createProjectCard(project, index) {
       }
       return;
     }
-    if (project.previewUrl) {
-      preview.src = project.previewUrl;
+    if (project.previewUrl || project.localPreview) {
+      preview.src = project.localPreview
+        ? `${import.meta.env.BASE_URL}${project.localPreview}`
+        : project.previewUrl;
       previewPanel.append(preview);
       // A cross-origin document can be usable while its load event is still
       // waiting on a slow third-party resource. Never leave the live surface

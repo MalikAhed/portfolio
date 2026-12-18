@@ -180,8 +180,7 @@ export function getWorldExitVisibilityAtDepth(depth) {
  * projected native DOM view remains the visual source at every visible depth;
  * camera-space distance continuously controls blur and opacity, while only the
  * focused card exposes its sandboxed preview and code controls
- * Reduced motion: unchanged geometry; the shortened camera rail may not reach
- * every card
+ * Reduced motion: the static work index replaces camera travel.
  * Stacking: the projected DOM layer stays above the portrait and future world
  * objects. Camera depth determines card z-order, so an approaching card crosses
  * in front while the preceding card remains visible behind it during the
@@ -198,7 +197,8 @@ export const CARD_WORLD_CONFIG = Object.freeze({
     authoredScale: 1.12,
     surfaceWidthFraction: 0.64,
     viewportHeightFraction: 0.94,
-    viewportWidthFraction: 0.94,
+    // Leave room for the 65px outward text offset on each side.
+    viewportWidthFraction: 0.88,
     wideSurfaceAspect: 3 / 2,
   }),
   sideTransforms: Object.freeze({

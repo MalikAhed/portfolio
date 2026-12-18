@@ -34,10 +34,10 @@ const CONSTRAINED_RENDER_BUDGET = Object.freeze({
   maxPixelCount: 1280 * 720,
   maxPixelRatio: 1.4,
 });
-const INTRO_MINIMUM_MS = 1200;
-const INTRO_CAMERA_DURATION_MS = 2000;
+const INTRO_MINIMUM_MS = 560;
+const INTRO_CAMERA_DURATION_MS = 1050;
 const INTRO_FAILSAFE_MS = 1000;
-const SPLASH_REVEAL_FAILSAFE_MS = 1400;
+const SPLASH_REVEAL_FAILSAFE_MS = 650;
 const PORTRAIT_ALPHA_CUTOFF = 0.45;
 const PORTRAIT_SHADOW_OPACITY = 0.28;
 const PORTRAIT_SHADOW_BLUR_TEXELS = 10;
@@ -198,7 +198,7 @@ export function initWorld() {
       error,
     );
     releaseSplashInterface(app);
-    return () => {};
+    return null;
   }
 
   renderer.setClearColor(BACKGROUND_COLOR, 0);
@@ -290,6 +290,7 @@ export function initWorld() {
   let animationFrameId = 0;
   let resizeAnimationFrameId = 0;
   let renderedCardsCameraZ = Number.NaN;
+  let disposed = false;
   let portraitMesh;
   let portraitShadow;
   let journeyState = createJourneyState(0, reducedMotion.matches);
@@ -307,6 +308,10 @@ export function initWorld() {
   const textureLoader = new THREE.TextureLoader();
 
   function handlePortraitTexture(portraitTexture) {
+    if (disposed) {
+      portraitTexture.dispose();
+      return;
+    }
     portraitTexture.colorSpace = THREE.SRGBColorSpace;
     // A firm cutoff keeps the v3 matte out of the visible portrait. A separate
     // blurred silhouette below supplies the intentional depth shadow.
@@ -397,8 +402,8 @@ export function initWorld() {
     // 120ms so the visible fill still advances in bounded steps.
     const progressDelta = deltaTime;
     const remaining = Math.max(0, loadingTarget - loadingDisplayed);
-    const easedStep = remaining * (1 - Math.exp(-10 * progressDelta));
-    const maximumStep = 140 * progressDelta;
+    const easedStep = remaining * (1 - Math.exp(-16 * progressDelta));
+    const maximumStep = 220 * progressDelta;
     loadingDisplayed += Math.min(remaining, Math.min(easedStep, maximumStep));
 
     if (loadingTarget === 100 && 100 - loadingDisplayed < 0.15) {
@@ -413,6 +418,7 @@ export function initWorld() {
 
   function requestLoadingFrame() {
     if (
+      disposed ||
       loadingAnimationFrameId ||
       document.hidden ||
       !splashMarkReady ||
@@ -474,7 +480,11 @@ export function initWorld() {
     introPortraitOffsetY = introPortraitStartOffsetY;
     introCameraStartTime = performance.now();
     document.body.classList.add("is-intro-exiting", "is-hero-entering");
-    scheduleIntro(finishIntro, INTRO_CAMERA_DURATION_MS + 200);
+    // Allow links and keyboard input once the overlay has cleared.
+    scheduleIntro(() => {
+      app.inert = false;
+    }, 420);
+    scheduleIntro(finishIntro, INTRO_CAMERA_DURATION_MS + 50);
     syncAnimationLoop();
   }
 
@@ -715,6 +725,7 @@ export function initWorld() {
   }
 
   function handlePointerMove(event) {
+    if (!webglFrameVisible || journeyScrolling || document.hidden) return;
     if (
       event.target instanceof Element &&
       event.target.closest(
@@ -731,16 +742,14 @@ export function initWorld() {
     }
 
     const bounds = renderer.domElement.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
     const x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 2;
     const y = ((event.clientY - bounds.top) / bounds.height - 0.5) * -2;
     pointerTarget.set(
       THREE.MathUtils.clamp(x, -1, 1),
       THREE.MathUtils.clamp(y, -1, 1),
     );
-    previousFrameTime = 0;
-    renderScene(performance.now());
-    if (sceneNeedsAnotherFrame()) requestSceneFrame();
-    else previousFrameTime = 0;
+    requestSceneFrame();
   }
 
   function sceneNeedsAnotherFrame() {
@@ -762,7 +771,7 @@ export function initWorld() {
   }
 
   function requestSceneFrame() {
-    if (animationFrameId || document.hidden) return;
+    if (disposed || animationFrameId || document.hidden) return;
     animationFrameId = window.requestAnimationFrame(runSceneFrame);
   }
 
@@ -900,6 +909,7 @@ export function initWorld() {
   prepareIntro();
 
   function dispose() {
+    disposed = true;
     resizeObserver.disconnect();
     if (resizeAnimationFrameId) {
       window.cancelAnimationFrame(resizeAnimationFrameId);

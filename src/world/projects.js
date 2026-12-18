@@ -149,10 +149,10 @@ const STOCKTHINK = Object.freeze({
   title: "StockThink",
   description: "Free, private chess analysis in your browser.",
   summary:
-    "A chess game-review experience that turns engine analysis into clear move classifications, accuracy scores, and explanations of why each decision worked or failed.",
+    "I built a browser-based game review so players can compare their moves with Stockfish’s recommendations without uploading a game.",
   highlights: Object.freeze([
-    "Stockfish 18 NNUE runs locally with WebAssembly",
-    "Verified chess concepts explain every classification",
+    "Stockfish runs locally with WebAssembly",
+    "Move ratings, alternative lines and commentary",
   ]),
   technologies: STOCKTHINK_TECHNOLOGIES,
   githubUrl: "https://github.com/MalikAhed/stockthink",
@@ -170,7 +170,7 @@ const CUBE_BURGER = Object.freeze({
   title: "Cube Burger",
   description: "A bold, art-directed restaurant experience.",
   summary:
-    "A responsive restaurant landing page built around oversized food photography, playful ingredient motion, and a tactile visual system that makes the brand feel immediate and memorable.",
+    "I built a rotating burger menu. Photos and ingredient layers move together as visitors switch burgers, with separate layouts for phones and wider screens.",
   highlights: Object.freeze([
     "Art-directed ingredient composition across breakpoints",
     "Responsive food rotator and interaction system",
@@ -236,11 +236,7 @@ const MURAJAA = Object.freeze({
     "Offline PWA with local progress and JSON deck import",
   ]),
   technologies: MURAJAA_TECHNOLOGIES,
-  githubUrl: "https://github.com/MalikAhed/Murajaa",
-  liveUrl: "https://malikahed.github.io/Murajaa/",
-  previewUrl: "https://malikahed.github.io/Murajaa/",
-  previewViewportWidth: 1440,
-  sourceRevision: "a0d3e24",
+  localPreview: "previews/murajaa.html",
   files: Object.freeze({
     "index.html": `<!DOCTYPE html>
 <html lang="ar" dir="rtl" data-theme="dark">
@@ -311,17 +307,13 @@ const LEARN = Object.freeze({
   title: "Full-Stack Quest",
   description: "A game-driven path from beginner to full-stack developer.",
   summary:
-    "A structured learning platform that turns a sixteen-week full-stack curriculum into daily quests, interactive coding labs, progress ranks, streaks, and AI-reviewed explanations.",
+    "I organized a sixteen-week coding curriculum into daily quests. Each lesson connects a concept to a coding exercise and tracks progress toward the next rank.",
   highlights: Object.freeze([
     "112 lessons across a sixteen-rank progression system",
-    "Interactive code labs and structured AI feedback",
+    "Coding labs and daily streaks",
   ]),
   technologies: LEARN_TECHNOLOGIES,
-  githubUrl: "https://github.com/MalikAhed/full-stack-quest",
-  liveUrl: "https://malikahed.github.io/full-stack-quest/",
-  previewUrl: "https://malikahed.github.io/full-stack-quest/",
-  previewViewportWidth: 1440,
-  sourceRevision: "7f3f100",
+  localPreview: "previews/quest.html",
   files: Object.freeze({
     "index.html": `<main class="quest">
   <header class="quest__topbar">

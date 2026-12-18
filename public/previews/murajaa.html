@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>مراجعة · بطاقة تجريبية</title>
+    <style>
+      body {
+        margin: 0;
+        background: #111118;
+        color: #fafaff;
+        font-family: Arial, sans-serif;
+        display: grid;
+        min-height: 100svh;
+        place-items: center;
+      }
+      main {
+        width: min(82%, 42rem);
+        padding-block: 1rem;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        color: #beb8ff;
+        font-size: clamp(0.9rem, 3.4vw, 1.6rem);
+      }
+      strong {
+        font-size: 1.5em;
+        color: white;
+      }
+      details {
+        margin-top: 1.5em;
+        padding: clamp(1rem, 6vw, 3rem);
+        border: 1px solid #46405b;
+        border-radius: 2rem;
+        background: #20202c;
+        text-align: center;
+      }
+      summary {
+        cursor: pointer;
+        list-style: none;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      h1 {
+        font-size: clamp(1.1rem, 4vw, 2rem);
+        margin: 0;
+      }
+      p {
+        font-size: clamp(1.9rem, 7vw, 3.6rem);
+        margin: 0.65em 0;
+        font-family: Georgia, serif;
+      }
+      summary span {
+        display: inline-block;
+        font-size: clamp(1rem, 3vw, 1.4rem);
+        background: #c4b4ff;
+        color: #171225;
+        border-radius: 2rem;
+        padding: 0.55em 1.3em;
+      }
+      details[open] summary span {
+        display: none;
+      }
+      details p:last-child {
+        color: #c4b4ff;
+        margin-bottom: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header><strong>مراجعة</strong><span>الرياضيات · التفاضل</span></header>
+      <details>
+        <summary>
+          <h1>ما مشتقة الدالة التالية؟</h1>
+          <p dir="ltr">f(x) = x² + 3x</p>
+          <span>إظهار الإجابة</span>
+        </summary>
+        <p dir="ltr">f′(x) = 2x + 3</p>
+      </details>
+    </main>
+  </body>
+</html>
